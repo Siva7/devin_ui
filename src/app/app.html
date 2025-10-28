@@ -1,0 +1,62 @@
+<div class="container">
+  <div class="header">
+    <h1>{{ title }}</h1>
+    <div class="status">
+      <span [ngClass]="{
+        'status-connected': backendStatus === 'connected',
+        'status-disconnected': backendStatus === 'disconnected',
+        'status-checking': backendStatus === 'checking...'
+      }">
+        Backend: {{ backendStatus }}
+      </span>
+    </div>
+  </div>
+
+  <div class="chat-container">
+    <div class="messages-container">
+      @if (messages.length === 0) {
+        <div class="welcome-message">
+          <h2>Welcome to AI Chat System</h2>
+          <p>Start a conversation with the AI assistant</p>
+        </div>
+      }
+      
+      @for (message of messages; track message.timestamp) {
+        <div [ngClass]="message.isUser ? 'message user-message' : 'message ai-message'">
+          <div class="message-content">
+            <div class="message-text">{{ message.content }}</div>
+            <div class="message-time">{{ message.timestamp | date:'short' }}</div>
+          </div>
+        </div>
+      }
+      
+      @if (isLoading) {
+        <div class="message ai-message loading">
+          <div class="message-content">
+            <div class="typing-indicator">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="input-container">
+      <textarea 
+        [(ngModel)]="userInput" 
+        (keypress)="onKeyPress($event)"
+        [disabled]="isLoading"
+        placeholder="Type your message here..."
+        rows="3">
+      </textarea>
+      <button 
+        class="send-button" 
+        (click)="sendMessage()" 
+        [disabled]="!userInput.trim() || isLoading">
+        {{ isLoading ? 'Sending...' : 'Send' }}
+      </button>
+    </div>
+  </div>
+</div>
